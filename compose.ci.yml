@@ -1,0 +1,16 @@
+services:
+  frontend-check:
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
+      target: frontend
+    image: finance-tracker-il-ci:frontend
+    init: true
+
+  rust-check:
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
+      target: rust
+    image: finance-tracker-il-ci:rust
+    init: true

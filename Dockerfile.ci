@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+
+FROM node:24-bookworm AS frontend
+
+WORKDIR /workspace
+ENV CI=true
+
+RUN corepack enable
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/frontend/package.json apps/frontend/package.json
+COPY packages/addon-dev-tools/package.json packages/addon-dev-tools/package.json
+COPY packages/addon-sdk/package.json packages/addon-sdk/package.json
+COPY packages/ui/package.json packages/ui/package.json
+RUN corepack pnpm install --frozen-lockfile
+
+COPY . .
+
+CMD ["bash", "-lc", "pnpm run build:types && pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm build"]
+
+FROM rust:1.95-bookworm AS rust
+
+WORKDIR /workspace
+ENV CARGO_INCREMENTAL=0 \
+    CARGO_TERM_COLOR=always \
+    RUSTFLAGS="-C debuginfo=0"
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        libgtk-3-dev \
+        libwebkit2gtk-4.1-dev \
+        librsvg2-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup component add rustfmt clippy
+
+COPY . .
+RUN mkdir -p dist \
+    && printf '<!DOCTYPE html><html><head></head><body></body></html>' > dist/index.html
+
+CMD ["bash", "-c", "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && CONNECT_API_URL=http://test.local cargo test --workspace && cargo check -p wealthfolio-server --release"]
