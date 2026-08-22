@@ -16,7 +16,22 @@ RUN corepack pnpm install --frozen-lockfile
 
 COPY . .
 
+# GitHub checks out LF files; normalize Windows working-tree line endings only
+# inside this image so the formatter validates the same source representation.
+RUN find . -type f \( \
+    -name "*.cjs" -o -name "*.css" -o -name "*.html" -o -name "*.js" \
+    -o -name "*.json" -o -name "*.jsonc" -o -name "*.md" -o -name "*.mdx" \
+    -o -name "*.mjs" -o -name "*.ts" -o -name "*.tsx" -o -name "*.yaml" \
+    -o -name "*.yml" \
+    \) -exec sed -i 's/\r$//' {} +
+
 CMD ["bash", "-lc", "pnpm run build:types && pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm build"]
+
+FROM frontend AS frontend-e2e
+
+RUN pnpm exec playwright install --with-deps chromium firefox webkit
+
+CMD ["bash", "-lc", "pnpm run build:types && pnpm build && WF_ADDON_SANDBOX_SKIP_BUILD=true pnpm test:e2e:addon-sandbox"]
 
 FROM rust:1.95-bookworm AS rust
 

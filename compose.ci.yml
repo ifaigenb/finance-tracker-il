@@ -7,6 +7,14 @@ services:
     image: finance-tracker-il-ci:frontend
     init: true
 
+  frontend-e2e-check:
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
+      target: frontend-e2e
+    image: finance-tracker-il-ci:frontend-e2e
+    init: true
+
   rust-check:
     build:
       context: .
