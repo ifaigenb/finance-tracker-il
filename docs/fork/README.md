@@ -11,13 +11,12 @@ self-hosted deployment uses the web-server image.
 
 ## Branches and releases
 
-`upstream/main` is the source for upstream updates. `product/main` is the
-integration branch for this fork. Rebase it onto `upstream/main` after first
-running the relevant containerized tests, then run those tests again after the
-rebase.
+`main` is the fork's only development and release branch. `upstream/main` is a
+fetch-only reference used when adopting upstream changes. Rebase `main` onto
+`upstream/main` after first running the relevant containerized tests, then run
+those tests again after the rebase.
 
-`main` is the release branch. A push to `main` runs
-`.github/workflows/publish-image.yml`, publishing:
+A push to `main` runs `.github/workflows/publish-image.yml`, publishing:
 
 - `ghcr.io/ifaigenb/wealthfolio:main`
 - `ghcr.io/ifaigenb/wealthfolio:sha-<commit-sha>`
@@ -61,13 +60,12 @@ Chromium, Firefox, and WebKit.
 1. Start with a clean working tree and preserve any user-owned local edits.
 2. Fetch `upstream` and inspect the fork delta.
 3. Run the focused regression tests and the relevant containerized baseline.
-4. Rebase `product/main` onto `upstream/main`.
+4. Rebase `main` onto `upstream/main`.
 5. Resolve conflicts by preserving the fork behavior and adapting it to the new
    upstream design; add a focused test only where coverage is missing.
 6. Re-run the complete containerized verification suite and a production image
    build.
-7. Push rewritten `product/main` with `--force-with-lease`, never a bare
-   `--force`.
+7. Push rewritten `main` with `--force-with-lease`, never a bare `--force`.
 
 See [AI_HANDOFF.md](AI_HANDOFF.md) for the active handoff context and operating
 rules for the next agent.

@@ -63,13 +63,12 @@ Remotes:
   the user asks.
 - `upstream`: `https://github.com/wealthfolio/wealthfolio.git`.
 
-Use feature branches for reviewable changes. Rebase integration work on
-`product/main`; only merge it into `main` when the user wants a production image
-published. A rebase rewrites history, so pushing `product/main` normally
-requires:
+Use `main` as the fork's only development and release branch. `upstream/main` is
+a fetch-only reference for upstream updates. A rebase rewrites history, so
+pushing `main` normally requires:
 
 ```powershell
-git push --force-with-lease origin product/main
+git push --force-with-lease origin main
 ```
 
 Confirm the branch, exact diff, and that user-owned uncommitted files are not

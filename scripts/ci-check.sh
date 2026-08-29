@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run local CI checks before commit/push.
+# Run Docker-based CI checks before commit/push.
 # Usage:
 #   bash scripts/ci-check.sh           # fast checks (commit mode)
 #   bash scripts/ci-check.sh --full    # full PR CI checks (push mode)
@@ -92,7 +92,11 @@ while IFS= read -r file; do
     apps/frontend/*|packages/*/package.json)
       RUN_FRONTEND=true
       ;;
-    .github/workflows/pr-check.yml|scripts/ci-check.sh)
+    Dockerfile|Dockerfile.ci|compose*.yml|compose*.yaml)
+      RUN_RUST=true
+      RUN_FRONTEND=true
+      ;;
+    .github/workflows/*|.githooks/*|scripts/ci-check.sh)
       RUN_RUST=true
       RUN_FRONTEND=true
       ;;
@@ -108,49 +112,27 @@ if [[ "$RUN_RUST" == "false" && "$RUN_FRONTEND" == "false" ]]; then
   exit 0
 fi
 
-ensure_tauri_dist() {
-  if [[ ! -f dist/index.html ]]; then
-    mkdir -p dist
-    echo '<!DOCTYPE html><html><head></head><body></body></html>' > dist/index.html
-  fi
-}
-
 if [[ "$RUN_RUST" == "true" ]]; then
-  ensure_tauri_dist
-
-  echo "=== cargo fmt ===" >&2
-  cargo fmt --all -- --check
-
-  echo "=== cargo clippy ===" >&2
-  cargo clippy --workspace --all-targets --all-features -- -D warnings
-
   if [[ "$FULL" == "true" ]]; then
-    echo "=== cargo test ===" >&2
-    CONNECT_API_URL=http://test.local cargo test --workspace
-
-    echo "=== cargo build (wealthfolio-server) ===" >&2
-    cargo build -p wealthfolio-server --release
+    echo "=== Docker Rust full check ===" >&2
+    docker compose -f compose.ci.yml run --rm --build rust-check
+  else
+    echo "=== Docker Rust fast check ===" >&2
+    docker compose -f compose.ci.yml run --rm --build rust-check \
+      bash -c 'cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings'
   fi
 fi
 
 if [[ "$RUN_FRONTEND" == "true" ]]; then
-  echo "=== pnpm build:types ===" >&2
-  pnpm run build:types
-
-  echo "=== pnpm format:check ===" >&2
-  pnpm format:check
-
-  echo "=== pnpm lint ===" >&2
-  pnpm lint
-
-  echo "=== pnpm type-check ===" >&2
-  pnpm type-check
-
   if [[ "$FULL" == "true" ]]; then
-    echo "=== pnpm test ===" >&2
-    pnpm test
+    echo "=== Docker frontend full check ===" >&2
+    docker compose -f compose.ci.yml run --rm --build frontend-check
 
-    echo "=== pnpm build ===" >&2
-    pnpm build
+    echo "=== Docker frontend browser check ===" >&2
+    docker compose -f compose.ci.yml run --rm --build frontend-e2e-check
+  else
+    echo "=== Docker frontend fast check ===" >&2
+    docker compose -f compose.ci.yml run --rm --build frontend-check \
+      bash -c 'pnpm run build:types && pnpm format:check && pnpm lint && pnpm type-check'
   fi
 fi
