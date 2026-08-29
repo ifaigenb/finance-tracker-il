@@ -5,6 +5,28 @@ common task playbooks.
 
 ---
 
+## Remote Codex Handoff — Read First
+
+This repository is intended to be handed to Codex instances on other machines.
+Do not rely on machine-specific prompt files, local tools, paths, credentials,
+or Docker state from a previous agent.
+
+Before changing anything:
+
+1. Read `docs/fork/REMOTE_CODEX_START.md` for the operating checklist.
+2. Read `docs/fork/README.md` for the fork's purpose, release model, and
+   containerized verification commands.
+3. Read `docs/fork/AI_HANDOFF.md` for user priorities, preserved customizations,
+   deployment intent, and current known state.
+4. Run `git status --short --branch` and inspect the current diff; the documents
+   describe the intended state but do not replace live Git evidence.
+
+The user requires builds and tests to run in Docker rather than directly on a
+Windows host. Use `Dockerfile.ci` and `compose.ci.yml` unless the user
+explicitly authorizes another execution path.
+
+---
+
 ## Behavioral Guidelines
 
 **These come first because they prevent the most mistakes.**
