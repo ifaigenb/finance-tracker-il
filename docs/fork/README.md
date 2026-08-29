@@ -55,6 +55,10 @@ Windows CRLF line endings only inside the container because this checkout uses
 `frontend-e2e-check` adds the upstream Playwright addon-sandbox coverage for
 Chromium, Firefox, and WebKit.
 
+The CI Compose file keeps pnpm and Cargo dependency/build caches in named Docker
+volumes. The caches speed up repeated local checks but do not contain source
+code; Docker invalidates builds when the checkout changes.
+
 ## Updating from upstream
 
 1. Start with a clean working tree and preserve any user-owned local edits.

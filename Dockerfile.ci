@@ -4,6 +4,7 @@ FROM node:24-bookworm AS frontend
 
 WORKDIR /workspace
 ENV CI=true
+ENV NPM_CONFIG_STORE_DIR=/pnpm/store
 
 RUN corepack enable
 
@@ -12,7 +13,8 @@ COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/addon-dev-tools/package.json packages/addon-dev-tools/package.json
 COPY packages/addon-sdk/package.json packages/addon-sdk/package.json
 COPY packages/ui/package.json packages/ui/package.json
-RUN corepack pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=wealthfolio-pnpm-store,target=/pnpm/store \
+    corepack pnpm install --frozen-lockfile
 
 COPY . .
 

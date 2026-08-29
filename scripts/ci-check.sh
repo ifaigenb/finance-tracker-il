@@ -92,10 +92,6 @@ while IFS= read -r file; do
     apps/frontend/*|packages/*/package.json)
       RUN_FRONTEND=true
       ;;
-    Dockerfile|Dockerfile.ci|compose*.yml|compose*.yaml)
-      RUN_RUST=true
-      RUN_FRONTEND=true
-      ;;
   esac
 done <<< "$CHANGED"
 

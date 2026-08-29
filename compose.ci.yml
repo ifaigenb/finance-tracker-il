@@ -6,6 +6,8 @@ services:
       target: frontend
     image: finance-tracker-il-ci:frontend
     init: true
+    volumes:
+      - pnpm-store:/pnpm/store
 
   frontend-e2e-check:
     build:
@@ -14,6 +16,8 @@ services:
       target: frontend-e2e
     image: finance-tracker-il-ci:frontend-e2e
     init: true
+    volumes:
+      - pnpm-store:/pnpm/store
 
   rust-check:
     build:
@@ -22,3 +26,15 @@ services:
       target: rust
     image: finance-tracker-il-ci:rust
     init: true
+    environment:
+      CARGO_TARGET_DIR: /cargo-target
+    volumes:
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - cargo-target:/cargo-target
+
+volumes:
+  pnpm-store:
+  cargo-registry:
+  cargo-git:
+  cargo-target:
