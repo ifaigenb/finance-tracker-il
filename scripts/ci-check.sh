@@ -115,21 +115,23 @@ fi
 if [[ "$RUN_RUST" == "true" ]]; then
   if [[ "$FULL" == "true" ]]; then
     echo "=== Docker Rust full check ===" >&2
-    docker compose -f compose.ci.yml run --rm --build rust-check
+    docker compose -f compose.ci.yml run --rm --build rust-check </dev/null
   else
     echo "=== Docker Rust fast check ===" >&2
     docker compose -f compose.ci.yml run --rm --build rust-check \
-      bash -c 'cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings'
+      bash -c 'cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings' \
+      </dev/null
   fi
 fi
 
 if [[ "$RUN_FRONTEND" == "true" ]]; then
   if [[ "$FULL" == "true" ]]; then
     echo "=== Docker frontend full check ===" >&2
-    docker compose -f compose.ci.yml run --rm --build frontend-check
+    docker compose -f compose.ci.yml run --rm --build frontend-check </dev/null
   else
     echo "=== Docker frontend fast check ===" >&2
     docker compose -f compose.ci.yml run --rm --build frontend-check \
-      bash -c 'pnpm run build:types && pnpm format:check && pnpm lint && pnpm type-check'
+      bash -c 'pnpm run build:types && pnpm format:check && pnpm lint && pnpm type-check' \
+      </dev/null
   fi
 fi
