@@ -9,6 +9,7 @@
 services:
   wealthfolio:
     # Build from source instead of pulling from Docker Hub
+    image: finance-tracker-il:dev
     build:
       context: .
       dockerfile: Dockerfile
