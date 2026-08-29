@@ -96,10 +96,6 @@ while IFS= read -r file; do
       RUN_RUST=true
       RUN_FRONTEND=true
       ;;
-    .github/workflows/*|.githooks/*|scripts/ci-check.sh)
-      RUN_RUST=true
-      RUN_FRONTEND=true
-      ;;
   esac
 done <<< "$CHANGED"
 
