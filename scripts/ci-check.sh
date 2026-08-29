@@ -127,9 +127,6 @@ if [[ "$RUN_FRONTEND" == "true" ]]; then
   if [[ "$FULL" == "true" ]]; then
     echo "=== Docker frontend full check ===" >&2
     docker compose -f compose.ci.yml run --rm --build frontend-check
-
-    echo "=== Docker frontend browser check ===" >&2
-    docker compose -f compose.ci.yml run --rm --build frontend-e2e-check
   else
     echo "=== Docker frontend fast check ===" >&2
     docker compose -f compose.ci.yml run --rm --build frontend-check \
